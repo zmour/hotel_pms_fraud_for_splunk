@@ -1,0 +1,189 @@
+<dashboard version="2" theme="light">
+  <label>Rate Code Governance</label>
+  <description>Who creates rate codes, who uses them and which bookings fall below the floor.</description>
+  <definition><![CDATA[
+{
+  "title": "Rate Code Governance",
+  "description": "Who creates rate codes, who uses them and which bookings fall below the floor.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_pms": {
+      "type": "input.dropdown",
+      "title": "PMS",
+      "options": {
+        "token": "pms",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All PMS",
+            "value": "*"
+          },
+          {
+            "label": "Oracle OPERA Cloud (supported)",
+            "value": "oracle_opera_cloud"
+          },
+          {
+            "label": "Oracle OPERA 5 (V5) (supported)",
+            "value": "oracle_opera5"
+          },
+          {
+            "label": "Mews (planned)",
+            "value": "mews"
+          },
+          {
+            "label": "Cloudbeds (planned)",
+            "value": "cloudbeds"
+          },
+          {
+            "label": "apaleo (planned)",
+            "value": "apaleo"
+          },
+          {
+            "label": "protel PMS / protel Air (planned)",
+            "value": "protel"
+          },
+          {
+            "label": "Shiji Enterprise Platform (planned)",
+            "value": "shiji"
+          },
+          {
+            "label": "Infor HMS (planned)",
+            "value": "infor_hms"
+          },
+          {
+            "label": "Agilysys Stay / LMS (planned)",
+            "value": "agilysys"
+          },
+          {
+            "label": "Stayntouch PMS (planned)",
+            "value": "stayntouch"
+          },
+          {
+            "label": "RMS Cloud (planned)",
+            "value": "rms_cloud"
+          },
+          {
+            "label": "Other / custom PMS (custom)",
+            "value": "other"
+          }
+        ]
+      }
+    },
+    "input_property": {
+      "type": "input.text",
+      "title": "Property code (* = all)",
+      "options": {
+        "token": "property",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_created": {
+      "type": "splunk.table",
+      "title": "Rate codes created",
+      "dataSources": {
+        "primary": "ds_created"
+      }
+    },
+    "viz_usage": {
+      "type": "splunk.table",
+      "title": "Rate code usage and creator share",
+      "dataSources": {
+        "primary": "ds_usage"
+      }
+    },
+    "viz_findings": {
+      "type": "splunk.table",
+      "title": "Rate code findings (D3, D3B)",
+      "dataSources": {
+        "primary": "ds_findings"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_created": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_hotel_events` object_category=\"rate_code\" hotel_action=\"rate_code_created\" property_code=\"$property$\" pms_vendor=\"$pms$\" | eval created=strftime(_time,\"%F %T\") | table created property_code rate_code user workstation | sort - created",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_usage": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_hotel_events` ((object_category=\"rate_code\" hotel_action=\"rate_code_created\") OR (object_category=\"reservation\" hotel_action IN (\"reservation_created\",\"reservation_updated\"))) rate_code=* property_code=\"$property$\" pms_vendor=\"$pms$\" | eval creator=if(hotel_action=\"rate_code_created\",user,null()) | eventstats values(creator) as creator by property_code rate_code | where object_category=\"reservation\" | stats count as uses dc(user) as bookers count(eval(user=creator)) as by_creator values(creator) as creator by property_code rate_code | eval creator_share_pct=round(by_creator*100/uses,1) | sort - creator_share_pct",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_findings": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | search property_code=\"$property$\" pms_vendor=\"$pms$\" | search hosp_detection_id IN (\"D3\",\"D3B\") | eval detected=strftime(hosp_detected_at,\"%F %T\") | table detected property_code hosp_detection_id user reservation_id hosp_description",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time",
+      "input_pms",
+      "input_property"
+    ],
+    "structure": [
+      {
+        "item": "viz_created",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 720,
+          "h": 400
+        }
+      },
+      {
+        "item": "viz_usage",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 0,
+          "w": 720,
+          "h": 400
+        }
+      },
+      {
+        "item": "viz_findings",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 400,
+          "w": 1440,
+          "h": 400
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

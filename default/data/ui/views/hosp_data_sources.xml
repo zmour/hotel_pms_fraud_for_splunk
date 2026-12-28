@@ -1,0 +1,270 @@
+<dashboard version="2" theme="light">
+  <label>Data Sources (automatic discovery)</label>
+  <description>Hotel system logs found automatically in Splunk index metadata: PMS, POS, door locks, interfaces, CRS, channel managers, payments, guest Wi-Fi.</description>
+  <definition><![CDATA[
+{
+  "title": "Data Sources (automatic discovery)",
+  "description": "Hotel system logs found automatically in Splunk index metadata: PMS, POS, door locks, interfaces, CRS, channel managers, payments, guest Wi-Fi.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_category": {
+      "type": "input.dropdown",
+      "title": "System type",
+      "options": {
+        "token": "category",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All types",
+            "value": "*"
+          },
+          {
+            "label": "pms",
+            "value": "pms"
+          },
+          {
+            "label": "pos",
+            "value": "pos"
+          },
+          {
+            "label": "door_lock",
+            "value": "door_lock"
+          },
+          {
+            "label": "interface",
+            "value": "interface"
+          },
+          {
+            "label": "crs",
+            "value": "crs"
+          },
+          {
+            "label": "channel_manager",
+            "value": "channel_manager"
+          },
+          {
+            "label": "payment",
+            "value": "payment"
+          },
+          {
+            "label": "guest_wifi",
+            "value": "guest_wifi"
+          },
+          {
+            "label": "hotel_generic",
+            "value": "hotel_generic"
+          },
+          {
+            "label": "telemetry",
+            "value": "telemetry"
+          }
+        ]
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_doc": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "### Automatic discovery of hotel logs\nEvery time this page opens it scans index metadata (`tstats`, no raw event search) and matches sourcetypes and\nsources against `hosp_source_signatures.csv` (OPERA, OHIP, Fidelio, IFC8/FIAS, Simphony/MICROS, Mews, Cloudbeds,\napaleo, protel, SALTO, ASSA ABLOY, dormakaba, Onity, SynXis, SiteMinder, Agilysys, Shift4, Nomadix...).\nThe saved search *Hotel PMS - Data source discovery* runs at startup and every 4 hours and stores a snapshot in\n`hosp_discovered_sources`; the indexes holding normalized PMS data feed `hospitality_index` automatically.\n**Status** says what to do: add the index to `hospitality_index`, collect it with the right add-on, or nothing (Ready).\nAdd your own vendors or custom sourcetypes as new rows in the signatures lookup (wildcards allowed).",
+        "fontSize": "small"
+      }
+    },
+    "viz_found": {
+      "type": "splunk.singlevalue",
+      "title": "Hotel sources found",
+      "dataSources": {
+        "primary": "ds_found"
+      }
+    },
+    "viz_ready": {
+      "type": "splunk.singlevalue",
+      "title": "Ready (normalized and indexed)",
+      "dataSources": {
+        "primary": "ds_ready"
+      }
+    },
+    "viz_todo": {
+      "type": "splunk.singlevalue",
+      "title": "Need action",
+      "dataSources": {
+        "primary": "ds_todo"
+      }
+    },
+    "viz_cat": {
+      "type": "splunk.pie",
+      "title": "By category",
+      "dataSources": {
+        "primary": "ds_cat"
+      }
+    },
+    "viz_list": {
+      "type": "splunk.table",
+      "title": "Discovered sources (live scan of the selected time range)",
+      "dataSources": {
+        "primary": "ds_list"
+      }
+    },
+    "viz_macro": {
+      "type": "splunk.table",
+      "title": "Optional: fixed definition for the hospitality_index macro (automatic by default)",
+      "dataSources": {
+        "primary": "ds_macro"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_found": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | search category=\"$category$\" | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_ready": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | search category=\"$category$\" | where status=\"Ready\" | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_todo": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | search category=\"$category$\" | where status!=\"Ready\" | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_cat": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | stats sum(events) as events by category",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_list": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | search category=\"$category$\" | eval last_seen=strftime(last_seen,\"%F %T\") | table status category vendor product index sourcetype source events last_seen supported_addon in_hospitality_index note | sort status category vendor",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_macro": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_discover_sources` | stats values(index) as idx | eval suggested_definition=\"(\".mvjoin(mvmap(idx, \"index=\\\"\".idx.\"\\\"\"), \" OR \").\")\" | table suggested_definition",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time",
+      "input_category"
+    ],
+    "structure": [
+      {
+        "item": "viz_doc",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 200
+        }
+      },
+      {
+        "item": "viz_found",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 200,
+          "w": 360,
+          "h": 160
+        }
+      },
+      {
+        "item": "viz_ready",
+        "type": "block",
+        "position": {
+          "x": 360,
+          "y": 200,
+          "w": 360,
+          "h": 160
+        }
+      },
+      {
+        "item": "viz_todo",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 200,
+          "w": 360,
+          "h": 160
+        }
+      },
+      {
+        "item": "viz_cat",
+        "type": "block",
+        "position": {
+          "x": 1080,
+          "y": 200,
+          "w": 360,
+          "h": 160
+        }
+      },
+      {
+        "item": "viz_list",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 360,
+          "w": 1440,
+          "h": 460
+        }
+      },
+      {
+        "item": "viz_macro",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 820,
+          "w": 1440,
+          "h": 140
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

@@ -1,0 +1,216 @@
+<dashboard version="2" theme="light">
+  <label>PCI DSS 10 - PMS Log Review Evidence</label>
+  <description>Evidence for PCI DSS v4.0 requirement 10 on the PMS: logs collected per day, findings, and who reviewed them (from _audit). Export as PDF for the assessor.</description>
+  <definition><![CDATA[
+{
+  "title": "PCI DSS 10 - PMS Log Review Evidence",
+  "description": "Evidence for PCI DSS v4.0 requirement 10 on the PMS: logs collected per day, findings, and who reviewed them (from _audit). Export as PDF for the assessor.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_pms": {
+      "type": "input.dropdown",
+      "title": "PMS",
+      "options": {
+        "token": "pms",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All PMS",
+            "value": "*"
+          },
+          {
+            "label": "Oracle OPERA Cloud (supported)",
+            "value": "oracle_opera_cloud"
+          },
+          {
+            "label": "Oracle OPERA 5 (V5) (supported)",
+            "value": "oracle_opera5"
+          },
+          {
+            "label": "Mews (planned)",
+            "value": "mews"
+          },
+          {
+            "label": "Cloudbeds (planned)",
+            "value": "cloudbeds"
+          },
+          {
+            "label": "apaleo (planned)",
+            "value": "apaleo"
+          },
+          {
+            "label": "protel PMS / protel Air (planned)",
+            "value": "protel"
+          },
+          {
+            "label": "Shiji Enterprise Platform (planned)",
+            "value": "shiji"
+          },
+          {
+            "label": "Infor HMS (planned)",
+            "value": "infor_hms"
+          },
+          {
+            "label": "Agilysys Stay / LMS (planned)",
+            "value": "agilysys"
+          },
+          {
+            "label": "Stayntouch PMS (planned)",
+            "value": "stayntouch"
+          },
+          {
+            "label": "RMS Cloud (planned)",
+            "value": "rms_cloud"
+          },
+          {
+            "label": "Other / custom PMS (custom)",
+            "value": "other"
+          }
+        ]
+      }
+    },
+    "input_property": {
+      "type": "input.text",
+      "title": "Property code (* = all)",
+      "options": {
+        "token": "property",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_coverage": {
+      "type": "splunk.table",
+      "title": "PMS log collection per hotel and day",
+      "dataSources": {
+        "primary": "ds_coverage"
+      }
+    },
+    "viz_findings": {
+      "type": "splunk.table",
+      "title": "Findings per day",
+      "dataSources": {
+        "primary": "ds_findings"
+      }
+    },
+    "viz_reviews": {
+      "type": "splunk.table",
+      "title": "Daily reviews (dashboard views from _audit)",
+      "dataSources": {
+        "primary": "ds_reviews"
+      }
+    },
+    "viz_health": {
+      "type": "splunk.table",
+      "title": "Collection health (add-on telemetry)",
+      "dataSources": {
+        "primary": "ds_health"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_coverage": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hosp_hotel_events` property_code=\"$property$\" pms_vendor=\"$pms$\" | bin _time span=1d | stats count as events dc(user) as users by _time pms_vendor property_code sourcetype | eval day=strftime(_time,\"%F\") | table day pms_vendor property_code sourcetype events users | sort - day",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_findings": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | search property_code=\"$property$\" pms_vendor=\"$pms$\" | eval day=strftime(hosp_detected_at,\"%F\") | stats count as findings values(hosp_detection_id) as detections by day property_code | sort - day",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_reviews": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=_audit action=search info=granted provenance=\"UI:Dashboard:hosp_*\" | eval day=strftime(_time,\"%F\") | stats earliest(_time) as first_view values(provenance) as views by day user | eval first_view=strftime(first_view,\"%F %T\") | sort - day",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_health": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hospitality_index` sourcetype=\"hospitality:addon:health\" | stats latest(status) as status sum(events_ingested) as events sum(throttled) as throttled latest(error) as last_error latest(_time) as last_run by input property_code | eval last_run=strftime(last_run,\"%F %T\")",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time",
+      "input_pms",
+      "input_property"
+    ],
+    "structure": [
+      {
+        "item": "viz_coverage",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_findings",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 360,
+          "w": 720,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_reviews",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 360,
+          "w": 720,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_health",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 720,
+          "w": 1440,
+          "h": 300
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

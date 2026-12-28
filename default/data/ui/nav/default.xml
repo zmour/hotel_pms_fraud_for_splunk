@@ -1,0 +1,16 @@
+<nav search_view="search" color="#8C1E2D">
+  <view name="overview" default="true" />
+  <view name="hosp_pms_selection" />
+  <view name="hosp_data_sources" />
+  <collection label="Fraud &amp; audit">
+    <view name="hosp_night_audit_review" />
+    <view name="hosp_user_risk" />
+    <view name="hosp_rate_code_governance" />
+    <view name="hosp_pci_10_evidence" />
+  </collection>
+  <view name="hosp_data_model" />
+  <view name="search" />
+  <collection label="Detections">
+    <a href="saved/searches?app=hotel_pms_fraud_for_splunk&amp;search=Hotel%20PMS">Manage detections</a>
+  </collection>
+</nav>

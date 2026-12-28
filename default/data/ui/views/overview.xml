@@ -1,0 +1,215 @@
+<dashboard version="2" theme="light">
+  <label>Overview</label>
+  <description>Detections, setup status and findings at a glance.</description>
+  <definition><![CDATA[
+{
+  "title": "Overview",
+  "description": "Detections, setup status and findings at a glance.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_doc": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Hotel PMS Fraud & PCI Audit for Splunk\n\nInsider-fraud detections, PCI DSS v4.0 requirement 10 evidence and automatic discovery of hotel logs, for\n**Oracle OPERA Cloud, OPERA 5, Mews, Cloudbeds, apaleo, protel, Shiji, Infor HMS, Agilysys, Stayntouch, RMS**\nand custom PMS (data collected by the *Hotel PMS Add-on for Splunk*; OPERA supported today, others planned).\nThe Hospitality data model is included.\n\n| ID | Detection |\n|---|---|\n| D1 / D2 | Refund to another card / paid stay converted to points then refunded |\n| D3 / D3B | Rate code mostly used by its creator / rate below floor without authorization |\n| D4 / D4B | Sensitive action outside shift / same user on several workstations |\n| D5 / D6 | Abnormal comps, no-shows, room moves, early departures / spike of card-number views |\n| D7 / D8 | Mass report export / privilege change shortly after a password reset |\n\n**Choose your PMS:** the **PMS** menu on every page filters the dashboards; the page *PMS Selection* sets which PMS\nthe alerts cover (macro `hosp_pms_scope`).\n**Automatic mode, nothing to configure:** right after installation the app scans every index for hotel logs (at\nstartup, then every 4 hours), keeps the indexes holding normalized PMS data in `hospitality_index`, learns each user's\nusual working hours and the usual price of each rate code, and runs the 10 detections (enabled by default; they record\nfindings and Triggered Alerts, add your own alert actions).\n**Optional overrides:** pin indexes in `hospitality_index`, fill `hosp_shift_roster.csv` or\n`hosp_authorized_rate_codes.csv` (they take precedence over the learned values), tune the `hosp_d*` macros.",
+        "fontSize": "small"
+      }
+    },
+    "viz_findings": {
+      "type": "splunk.singlevalue",
+      "title": "Findings in the time range",
+      "dataSources": {
+        "primary": "ds_findings"
+      }
+    },
+    "viz_enabled": {
+      "type": "splunk.singlevalue",
+      "title": "Detections enabled (of 10)",
+      "dataSources": {
+        "primary": "ds_enabled"
+      }
+    },
+    "viz_roster": {
+      "type": "splunk.singlevalue",
+      "title": "Users with learned working hours",
+      "dataSources": {
+        "primary": "ds_roster"
+      }
+    },
+    "viz_auto": {
+      "type": "splunk.table",
+      "title": "Automatic mode status",
+      "dataSources": {
+        "primary": "ds_auto"
+      }
+    },
+    "viz_sources": {
+      "type": "splunk.table",
+      "title": "Hotel data sources discovered automatically (snapshot)",
+      "dataSources": {
+        "primary": "ds_sources"
+      }
+    },
+    "viz_status": {
+      "type": "splunk.table",
+      "title": "Detection status",
+      "dataSources": {
+        "primary": "ds_status"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_findings": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_enabled": {
+      "type": "ds.search",
+      "options": {
+        "query": "| rest splunk_server=local /servicesNS/-/hotel_pms_fraud_for_splunk/saved/searches search=\"eai:acl.app=hotel_pms_fraud_for_splunk\" | search title=\"Hotel PMS - D*\" disabled=0 | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_roster": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_learned_hours | stats dc(user) as users",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_auto": {
+      "type": "ds.search",
+      "options": {
+        "query": "| makeresults count=3 | streamstats count as n | eval step=case(n=1, \"1. Find hotel logs in every index\", n=2, \"2. Learn usual working hours (D4)\", n=3, \"3. Learn usual rate code prices (D3B)\") | fields - _time | append [| inputlookup hosp_discovered_sources where normalized=\"yes\" | stats dc(index) as items values(index) as detail | eval n=1, detail=\"indexes in use: \".mvjoin(detail,\", \")] | append [| inputlookup hosp_learned_hours | stats count as items | eval n=2, detail=\"users with learned hours\"] | append [| inputlookup hosp_learned_rate_floors | stats count as items | eval n=3, detail=\"rate codes with a learned floor\"] | stats values(step) as step max(items) as items values(detail) as detail by n | eval status=if(coalesce(items,0)>0, \"done\", \"no result yet\"), result=if(coalesce(items,0)>0, items.\" - \".detail, \"-\") | table step status result",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_sources": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_discovered_sources | stats count as sources sum(events) as events values(vendor) as vendors by status | sort status",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_status": {
+      "type": "ds.search",
+      "options": {
+        "query": "| rest splunk_server=local /servicesNS/-/hotel_pms_fraud_for_splunk/saved/searches search=\"eai:acl.app=hotel_pms_fraud_for_splunk\" | search title=\"Hotel PMS - *\" | eval status=if(disabled=0,\"enabled\",\"disabled\") | table title status cron_schedule next_scheduled_time | sort title",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time"
+    ],
+    "structure": [
+      {
+        "item": "viz_doc",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 440
+        }
+      },
+      {
+        "item": "viz_findings",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 440,
+          "w": 480,
+          "h": 180
+        }
+      },
+      {
+        "item": "viz_enabled",
+        "type": "block",
+        "position": {
+          "x": 480,
+          "y": 440,
+          "w": 480,
+          "h": 180
+        }
+      },
+      {
+        "item": "viz_roster",
+        "type": "block",
+        "position": {
+          "x": 960,
+          "y": 440,
+          "w": 480,
+          "h": 180
+        }
+      },
+      {
+        "item": "viz_auto",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 620,
+          "w": 1440,
+          "h": 220
+        }
+      },
+      {
+        "item": "viz_sources",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 840,
+          "w": 1440,
+          "h": 220
+        }
+      },
+      {
+        "item": "viz_status",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 1060,
+          "w": 1440,
+          "h": 460
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

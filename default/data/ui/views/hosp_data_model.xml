@@ -1,0 +1,173 @@
+<dashboard version="2" theme="light">
+  <label>Data Model Coverage</label>
+  <description>Hospitality data model: events per object category and field fill rate, per PMS.</description>
+  <definition><![CDATA[
+{
+  "title": "Data Model Coverage",
+  "description": "Hospitality data model: events per object category and field fill rate, per PMS.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_pms": {
+      "type": "input.dropdown",
+      "title": "PMS",
+      "options": {
+        "token": "pms",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All PMS",
+            "value": "*"
+          },
+          {
+            "label": "Oracle OPERA Cloud (supported)",
+            "value": "oracle_opera_cloud"
+          },
+          {
+            "label": "Oracle OPERA 5 (V5) (supported)",
+            "value": "oracle_opera5"
+          },
+          {
+            "label": "Mews (planned)",
+            "value": "mews"
+          },
+          {
+            "label": "Cloudbeds (planned)",
+            "value": "cloudbeds"
+          },
+          {
+            "label": "apaleo (planned)",
+            "value": "apaleo"
+          },
+          {
+            "label": "protel PMS / protel Air (planned)",
+            "value": "protel"
+          },
+          {
+            "label": "Shiji Enterprise Platform (planned)",
+            "value": "shiji"
+          },
+          {
+            "label": "Infor HMS (planned)",
+            "value": "infor_hms"
+          },
+          {
+            "label": "Agilysys Stay / LMS (planned)",
+            "value": "agilysys"
+          },
+          {
+            "label": "Stayntouch PMS (planned)",
+            "value": "stayntouch"
+          },
+          {
+            "label": "RMS Cloud (planned)",
+            "value": "rms_cloud"
+          },
+          {
+            "label": "Other / custom PMS (custom)",
+            "value": "other"
+          }
+        ]
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_doc": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "### Hospitality data model (included in this app)\nRoot object **Hospitality_Event** (`hospitality_index` macro + `tag=hospitality`) and child objects *Reservation,\nFolio_Transaction, Rate_Code, User_Account, Report, Payment_Card_Access, Key_Access, Interface_Health*.\nEdit the macro `hospitality_index` so it lists the indexes holding hotel data. Enable acceleration only when volume\njustifies it. `card_token_last4` must only ever hold the last 4 digits of a card.",
+        "fontSize": "small"
+      }
+    },
+    "viz_objects": {
+      "type": "splunk.column",
+      "title": "Events per object category and PMS",
+      "dataSources": {
+        "primary": "ds_objects"
+      },
+      "options": {
+        "stackMode": "stacked"
+      }
+    },
+    "viz_fields": {
+      "type": "splunk.table",
+      "title": "Field fill rate on Hospitality events",
+      "dataSources": {
+        "primary": "ds_fields"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_objects": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hospitality_index` tag=hospitality pms_vendor=\"$pms$\" | chart count over object_category by pms_vendor",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_fields": {
+      "type": "ds.search",
+      "options": {
+        "query": "`hospitality_index` tag=hospitality pms_vendor=\"$pms$\" | head 50000 | fieldsummary maxvals=0 | search field IN (property_code, user, workstation, hotel_action, object_category, reservation_id, folio_id, amount, payment_method, card_token_last4, rate_code, rate_amount, target_user) | eventstats max(count) as total | eval fill_pct=round(count*100/total,1) | table field count fill_pct distinct_count | sort - fill_pct",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time",
+      "input_pms"
+    ],
+    "structure": [
+      {
+        "item": "viz_doc",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 260
+        }
+      },
+      {
+        "item": "viz_objects",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 260,
+          "w": 1440,
+          "h": 340
+        }
+      },
+      {
+        "item": "viz_fields",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 600,
+          "w": 1440,
+          "h": 420
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

@@ -1,0 +1,707 @@
+{
+  "modelName": "Hospitality",
+  "displayName": "Hospitality",
+  "description": "Hotel PMS, POS, door lock and interface events (Hospitality Suite)",
+  "objectSummary": {
+    "Event-Based": 9,
+    "Transaction-Based": 0,
+    "Search-Based": 0
+  },
+  "objects": [
+    {
+      "objectName": "Hospitality_Event",
+      "displayName": "Hospitality Events",
+      "parentName": "BaseEvent",
+      "comment": "All hotel system events normalized by Hospitality Suite add-ons",
+      "fields": [
+        {
+          "fieldName": "property_code",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "property_code",
+          "comment": "Hotel / property code",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "chain_code",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "chain_code",
+          "comment": "Chain or organization code",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "pms_vendor",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "pms_vendor",
+          "comment": "PMS vendor key, e.g. oracle_opera_cloud",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "vendor_product",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "vendor_product",
+          "comment": "Human readable product",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "pms_event_name",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "pms_event_name",
+          "comment": "Vendor event or activity name",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "hotel_action",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "hotel_action",
+          "comment": "Normalized hospitality action",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "object_category",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "object_category",
+          "comment": "folio, reservation, rate_code, user_account, authentication, report, payment_card, configuration, key_access, interface",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "action",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "action",
+          "comment": "CIM action (created, modified, read, success, failure...)",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "user",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "user",
+          "comment": "Login of the user who performed the action",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "user_ref",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "user_ref",
+          "comment": "Vendor user reference (e.g. OHIP publisherId)",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "user_role",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "user_role",
+          "comment": "Role of the user",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "workstation",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "workstation",
+          "comment": "Workstation or terminal",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "src_ip",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "src_ip",
+          "comment": "Source IP",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "sensitive",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "sensitive",
+          "comment": "true if the action is fraud-relevant",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "description",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "description",
+          "comment": "Free text description",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "event_id",
+          "owner": "Hospitality_Event",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "event_id",
+          "comment": "Vendor event identifier",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "`hospitality_dm_index` tag=hospitality",
+          "owner": "Hospitality_Event"
+        }
+      ],
+      "lineage": "Hospitality_Event"
+    },
+    {
+      "objectName": "Reservation",
+      "displayName": "Reservation",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "reservation_id",
+          "owner": "Hospitality_Event.Reservation",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "reservation_id",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "rate_code",
+          "owner": "Hospitality_Event.Reservation",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "rate_code",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "rate_amount",
+          "owner": "Hospitality_Event.Reservation",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "rate_amount",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "authorization_id",
+          "owner": "Hospitality_Event.Reservation",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "authorization_id",
+          "comment": "",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=reservation",
+          "owner": "Hospitality_Event.Reservation"
+        }
+      ],
+      "lineage": "Hospitality_Event.Reservation"
+    },
+    {
+      "objectName": "Folio_Transaction",
+      "displayName": "Folio Transaction",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "reservation_id",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "reservation_id",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "folio_id",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "folio_id",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "amount",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "amount",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "currency",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "currency",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "payment_method",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "payment_method",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "card_token_last4",
+          "owner": "Hospitality_Event.Folio_Transaction",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "card_token_last4",
+          "comment": "Last 4 digits only, never a PAN",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=folio",
+          "owner": "Hospitality_Event.Folio_Transaction"
+        }
+      ],
+      "lineage": "Hospitality_Event.Folio_Transaction"
+    },
+    {
+      "objectName": "Rate_Code",
+      "displayName": "Rate Code",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "rate_code",
+          "owner": "Hospitality_Event.Rate_Code",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "rate_code",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "rate_amount",
+          "owner": "Hospitality_Event.Rate_Code",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "rate_amount",
+          "comment": "",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=rate_code",
+          "owner": "Hospitality_Event.Rate_Code"
+        }
+      ],
+      "lineage": "Hospitality_Event.Rate_Code"
+    },
+    {
+      "objectName": "User_Account",
+      "displayName": "User Account",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "target_user",
+          "owner": "Hospitality_Event.User_Account",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "target_user",
+          "comment": "Account that was changed",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=account",
+          "owner": "Hospitality_Event.User_Account"
+        }
+      ],
+      "lineage": "Hospitality_Event.User_Account"
+    },
+    {
+      "objectName": "Report",
+      "displayName": "Report",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "report_name",
+          "owner": "Hospitality_Event.Report",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "report_name",
+          "comment": "",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=report",
+          "owner": "Hospitality_Event.Report"
+        }
+      ],
+      "lineage": "Hospitality_Event.Report"
+    },
+    {
+      "objectName": "Payment_Card_Access",
+      "displayName": "Payment Card Access",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "reservation_id",
+          "owner": "Hospitality_Event.Payment_Card_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "reservation_id",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "card_token_last4",
+          "owner": "Hospitality_Event.Payment_Card_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "card_token_last4",
+          "comment": "Last 4 digits only",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=payment_card",
+          "owner": "Hospitality_Event.Payment_Card_Access"
+        }
+      ],
+      "lineage": "Hospitality_Event.Payment_Card_Access"
+    },
+    {
+      "objectName": "Key_Access",
+      "displayName": "Key Access",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "room",
+          "owner": "Hospitality_Event.Key_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "room",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "door",
+          "owner": "Hospitality_Event.Key_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "door",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "credential_type",
+          "owner": "Hospitality_Event.Key_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "credential_type",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "direction",
+          "owner": "Hospitality_Event.Key_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "direction",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "reason",
+          "owner": "Hospitality_Event.Key_Access",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "reason",
+          "comment": "",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=key_access",
+          "owner": "Hospitality_Event.Key_Access"
+        }
+      ],
+      "lineage": "Hospitality_Event.Key_Access"
+    },
+    {
+      "objectName": "Interface_Health",
+      "displayName": "Interface Health",
+      "parentName": "Hospitality_Event",
+      "comment": "",
+      "fields": [
+        {
+          "fieldName": "component",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "component",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "status",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "status",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "events_ingested",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "events_ingested",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "duration_s",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "duration_s",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "requests",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "requests",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "retries",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "retries",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "throttled",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "number",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "throttled",
+          "comment": "",
+          "fieldSearch": ""
+        },
+        {
+          "fieldName": "error",
+          "owner": "Hospitality_Event.Interface_Health",
+          "type": "string",
+          "required": false,
+          "multivalue": false,
+          "hidden": false,
+          "editable": true,
+          "displayName": "error",
+          "comment": "",
+          "fieldSearch": ""
+        }
+      ],
+      "calculations": [],
+      "constraints": [
+        {
+          "search": "tag=interface_health",
+          "owner": "Hospitality_Event.Interface_Health"
+        }
+      ],
+      "lineage": "Hospitality_Event.Interface_Health"
+    }
+  ],
+  "objectNameList": [
+    "Hospitality_Event",
+    "Reservation",
+    "Folio_Transaction",
+    "Rate_Code",
+    "User_Account",
+    "Report",
+    "Payment_Card_Access",
+    "Key_Access",
+    "Interface_Health"
+  ]
+}

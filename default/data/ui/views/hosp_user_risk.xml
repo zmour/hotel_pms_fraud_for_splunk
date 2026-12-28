@@ -1,0 +1,189 @@
+<dashboard version="2" theme="light">
+  <label>PMS User Risk Profile</label>
+  <description>Cumulative risk per PMS user across all Hotel PMS detections.</description>
+  <definition><![CDATA[
+{
+  "title": "PMS User Risk Profile",
+  "description": "Cumulative risk per PMS user across all Hotel PMS detections.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_pms": {
+      "type": "input.dropdown",
+      "title": "PMS",
+      "options": {
+        "token": "pms",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All PMS",
+            "value": "*"
+          },
+          {
+            "label": "Oracle OPERA Cloud (supported)",
+            "value": "oracle_opera_cloud"
+          },
+          {
+            "label": "Oracle OPERA 5 (V5) (supported)",
+            "value": "oracle_opera5"
+          },
+          {
+            "label": "Mews (planned)",
+            "value": "mews"
+          },
+          {
+            "label": "Cloudbeds (planned)",
+            "value": "cloudbeds"
+          },
+          {
+            "label": "apaleo (planned)",
+            "value": "apaleo"
+          },
+          {
+            "label": "protel PMS / protel Air (planned)",
+            "value": "protel"
+          },
+          {
+            "label": "Shiji Enterprise Platform (planned)",
+            "value": "shiji"
+          },
+          {
+            "label": "Infor HMS (planned)",
+            "value": "infor_hms"
+          },
+          {
+            "label": "Agilysys Stay / LMS (planned)",
+            "value": "agilysys"
+          },
+          {
+            "label": "Stayntouch PMS (planned)",
+            "value": "stayntouch"
+          },
+          {
+            "label": "RMS Cloud (planned)",
+            "value": "rms_cloud"
+          },
+          {
+            "label": "Other / custom PMS (custom)",
+            "value": "other"
+          }
+        ]
+      }
+    },
+    "input_property": {
+      "type": "input.text",
+      "title": "Property code (* = all)",
+      "options": {
+        "token": "property",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_top": {
+      "type": "splunk.bar",
+      "title": "Top 20 users by risk",
+      "dataSources": {
+        "primary": "ds_top"
+      }
+    },
+    "viz_mix": {
+      "type": "splunk.table",
+      "title": "Users, hotels and detections",
+      "dataSources": {
+        "primary": "ds_mix"
+      }
+    },
+    "viz_trend": {
+      "type": "splunk.line",
+      "title": "Daily risk trend (top 5 users)",
+      "dataSources": {
+        "primary": "ds_trend"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_top": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | search property_code=\"$property$\" pms_vendor=\"$pms$\" | stats sum(hosp_risk_score) as risk by hosp_entity | sort - risk | head 20",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_mix": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | search property_code=\"$property$\" pms_vendor=\"$pms$\" | stats sum(hosp_risk_score) as risk count as findings values(hosp_detection_id) as detections values(property_code) as hotels latest(hosp_detected_at) as last by hosp_entity | eval last=strftime(last,\"%F %T\") | sort - risk",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_trend": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_detections | addinfo | where hosp_detected_at>=info_min_time AND (info_max_time=\"+Infinity\" OR hosp_detected_at<=info_max_time) | search property_code=\"$property$\" pms_vendor=\"$pms$\" | eval _time=hosp_detected_at | timechart span=1d useother=f limit=5 sum(hosp_risk_score) by hosp_entity",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time",
+      "input_pms",
+      "input_property"
+    ],
+    "structure": [
+      {
+        "item": "viz_top",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 720,
+          "h": 480
+        }
+      },
+      {
+        "item": "viz_mix",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 0,
+          "w": 720,
+          "h": 480
+        }
+      },
+      {
+        "item": "viz_trend",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 480,
+          "w": 1440,
+          "h": 360
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

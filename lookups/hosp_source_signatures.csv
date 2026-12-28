@@ -1,0 +1,33 @@
+pattern,vendor,product,category,supported_addon,normalized,note
+oracle:operacloud:businessevent,Oracle,OPERA Cloud (OHIP business events),pms,TA-hotel-pms-for-splunk,yes,
+oracle:opera5:useractivity,Oracle,OPERA 5 User Activity Log,pms,TA-hotel-pms-for-splunk,yes,
+hospitality:addon:health,Hospitality Suite,Add-on collection health,telemetry,TA-hotel-pms-for-splunk,yes,
+*ohip*,Oracle,OPERA Cloud / OHIP,pms,TA-hotel-pms-for-splunk,no,Re-ingest with the OPERA add-on input to get normalized fields
+*opera*,Oracle,OPERA PMS,pms,TA-hotel-pms-for-splunk,no,Check it is the hotel PMS and not the Opera web browser
+*fidelio*,Oracle,OPERA / Suite8 (Micros-Fidelio),pms,TA-hotel-pms-for-splunk,no,
+*ifc8*,Oracle,IFC8 property interface,interface,,no,Interface health app planned (phase 2)
+*fias*,Oracle,FIAS interface,interface,,no,Interface health app planned (phase 2)
+*simphony*,Oracle,Simphony POS,pos,,no,Simphony add-on planned (phase 4)
+*egateway*,Oracle,Simphony EGateway,pos,,no,Simphony add-on planned (phase 4)
+*micros*,Oracle,MICROS POS,pos,,no,Simphony add-on planned (phase 4)
+*mews*,Mews,Mews PMS,pms,,no,Mews add-on planned (phase 3)
+*cloudbeds*,Cloudbeds,Cloudbeds PMS,pms,,no,Cloudbeds add-on planned (phase 3)
+*apaleo*,apaleo,apaleo PMS,pms,,no,apaleo add-on planned (phase 3)
+*protel*,Planet,protel PMS,pms,,no,
+*stayntouch*,Stayntouch,Stayntouch PMS,pms,,no,
+*infor*hms*,Infor,Infor HMS,pms,,no,
+*rmscloud*,RMS,RMS Cloud PMS,pms,,no,
+*salto*,SALTO,SALTO door locks,door_lock,,no,SALTO add-on planned (phase 4)
+*vostio*,ASSA ABLOY,Vostio door locks,door_lock,,no,
+*visionline*,ASSA ABLOY,VingCard Visionline,door_lock,,no,
+*dormakaba*,dormakaba,dormakaba access,door_lock,,no,
+*saflok*,dormakaba,Saflok door locks,door_lock,,no,
+*onity*,Onity,Onity door locks,door_lock,,no,
+*synxis*,Sabre,SynXis CRS,crs,,no,
+*siteminder*,SiteMinder,SiteMinder channel manager,channel_manager,,no,Could also be CA/Broadcom SiteMinder SSO
+*agilysys*,Agilysys,Agilysys POS/PMS,pos,,no,
+*infogenesis*,Agilysys,InfoGenesis POS,pos,,no,
+*shift4*,Shift4,Shift4 payments,payment,,no,
+*nomadix*,Nomadix,Nomadix guest Wi-Fi,guest_wifi,,no,
+*hotel*,(unknown),Hotel-related source,hotel_generic,,no,Keyword match: review manually
+*hospitality*,(unknown),Hospitality-related source,hotel_generic,,no,Keyword match: review manually

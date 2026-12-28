@@ -1,0 +1,134 @@
+<dashboard version="2" theme="light">
+  <label>PMS Selection</label>
+  <description>Choose which PMS types the dashboards display and the alerts cover.</description>
+  <definition><![CDATA[
+{
+  "title": "PMS Selection",
+  "description": "Choose which PMS types the dashboards display and the alerts cover.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    }
+  },
+  "defaults": {},
+  "visualizations": {
+    "viz_doc": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "### Choose your PMS\n**Dashboards:** every page has a **PMS** menu (All PMS by default) to display one PMS only.\n**Alerts:** the detections cover the PMS listed in the macro `hosp_pms_scope` (default: all).\nTo restrict them, go to *Settings > Advanced search > Search macros > hosp_pms_scope* and paste the suggested\ndefinition below, for example `pms_vendor IN (\"oracle_opera_cloud\",\"oracle_opera5\")`.\n*supported* = collected by the Hotel PMS Add-on today. *planned* = next add-on releases.\n*custom* = any other PMS you map yourself to the Hospitality fields.",
+        "fontSize": "small"
+      }
+    },
+    "viz_catalog": {
+      "type": "splunk.table",
+      "title": "Supported and planned PMS, with the data found in the selected time range",
+      "dataSources": {
+        "primary": "ds_catalog"
+      }
+    },
+    "viz_scope": {
+      "type": "splunk.table",
+      "title": "Current alert scope (macro hosp_pms_scope)",
+      "dataSources": {
+        "primary": "ds_scope"
+      }
+    },
+    "viz_suggest": {
+      "type": "splunk.table",
+      "title": "Suggested scope: PMS with data in the selected time range",
+      "dataSources": {
+        "primary": "ds_suggest"
+      }
+    }
+  },
+  "dataSources": {
+    "ds_catalog": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup hosp_pms_catalog | join type=left pms_vendor [search `hospitality_index` tag=hospitality | stats count as events dc(property_code) as hotels latest(_time) as last_event by pms_vendor] | eval events=coalesce(events,0), hotels=coalesce(hotels,0), last_event=if(isnull(last_event),\"-\",strftime(last_event,\"%F %T\")) | table pms_name pms_vendor editor deployment support_status collection events hotels last_event",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_scope": {
+      "type": "ds.search",
+      "options": {
+        "query": "| rest splunk_server=local count=1 /servicesNS/-/-/admin/macros/hosp_pms_scope | table title definition eai:acl.app",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_suggest": {
+      "type": "ds.search",
+      "options": {
+        "query": "search `hospitality_index` tag=hospitality pms_vendor=* | stats count by pms_vendor | stats values(pms_vendor) as v | eval suggested_definition=\"pms_vendor IN (\".mvjoin(mvmap(v, \"\\\"\".v.\"\\\"\"), \",\").\")\" | table suggested_definition",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "globalInputs": [
+      "input_time"
+    ],
+    "structure": [
+      {
+        "item": "viz_doc",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 260
+        }
+      },
+      {
+        "item": "viz_catalog",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 260,
+          "w": 1440,
+          "h": 460
+        }
+      },
+      {
+        "item": "viz_scope",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 720,
+          "w": 720,
+          "h": 160
+        }
+      },
+      {
+        "item": "viz_suggest",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 720,
+          "w": 720,
+          "h": 160
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

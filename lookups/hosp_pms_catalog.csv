@@ -1,0 +1,13 @@
+pms_vendor,pms_name,editor,deployment,support_status,collection
+oracle_opera_cloud,Oracle OPERA Cloud,Oracle Hospitality,cloud,supported,TA-hotel-pms-for-splunk - input OHIP Business Events (Polling)
+oracle_opera5,Oracle OPERA 5 (V5),Oracle Hospitality,on-premises,supported,TA-hotel-pms-for-splunk - Splunk DB Connect SQL template (User Activity Log)
+mews,Mews,Mews,cloud,planned,Connector API + webhooks (next add-on release)
+cloudbeds,Cloudbeds,Cloudbeds,cloud,planned,API + webhooks (next add-on release)
+apaleo,apaleo,apaleo,cloud,planned,API + webhooks (next add-on release)
+protel,protel PMS / protel Air,Planet,cloud and on-premises,planned,
+shiji,Shiji Enterprise Platform,Shiji,cloud,planned,
+infor_hms,Infor HMS,Infor,cloud,planned,
+agilysys,Agilysys Stay / LMS,Agilysys,cloud and on-premises,planned,
+stayntouch,Stayntouch PMS,Stayntouch,cloud,planned,
+rms_cloud,RMS Cloud,RMS,cloud,planned,
+other,Other / custom PMS,-,-,custom,Map your own sourcetype to the Hospitality fields and set pms_vendor=other

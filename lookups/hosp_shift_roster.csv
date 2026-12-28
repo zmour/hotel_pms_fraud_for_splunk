@@ -1,0 +1,3 @@
+user,property_code,shift_start,shift_end
+example.user,HTL1,07:00,15:00
+example.night,HTL1,23:00,07:00
